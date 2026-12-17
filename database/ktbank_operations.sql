@@ -1,10 +1,11 @@
 
 -- ==========================================
--- KTBANK BANKING OPERATIONS
--- Oracle Database 21c
+-- KTBank Operations
+-- Adapted from Espoir's NovaBank project
 -- ==========================================
 
 -- 1. DEPOSIT PROCEDURE
+
 CREATE OR REPLACE PROCEDURE DEPOSIT_MONEY (
     p_account_id IN NUMBER,
     p_amount IN NUMBER
@@ -14,6 +15,9 @@ BEGIN
     IF p_amount IS NULL OR p_amount <= 0 THEN
         RAISE_APPLICATION_ERROR(-20001, 'Invalid deposit amount.');
     END IF;
+
+    -- Set audit type before updating balance
+    AUDIT_CONTEXT_PKG.set_change_type_proc('DEPOSIT');
 
     UPDATE ACCOUNTS
     SET balance = balance + p_amount
@@ -29,6 +33,7 @@ BEGIN
     (p_account_id, 'DEPOSIT', p_amount, 'Money deposited');
 
     COMMIT;
+
 EXCEPTION
     WHEN OTHERS THEN
         ROLLBACK;
@@ -37,6 +42,7 @@ END;
 /
 
 -- 2. WITHDRAWAL PROCEDURE
+
 CREATE OR REPLACE PROCEDURE WITHDRAW_MONEY (
     p_account_id IN NUMBER,
     p_amount IN NUMBER
@@ -48,7 +54,8 @@ BEGIN
         RAISE_APPLICATION_ERROR(-20003, 'Invalid withdrawal amount.');
     END IF;
 
-    SELECT balance INTO v_balance
+    SELECT balance
+    INTO v_balance
     FROM ACCOUNTS
     WHERE account_id = p_account_id
     FOR UPDATE;
@@ -56,6 +63,9 @@ BEGIN
     IF v_balance < p_amount THEN
         RAISE_APPLICATION_ERROR(-20004, 'Insufficient funds.');
     END IF;
+
+    -- Set audit type before updating balance
+    AUDIT_CONTEXT_PKG.set_change_type_proc('WITHDRAWAL');
 
     UPDATE ACCOUNTS
     SET balance = balance - p_amount
@@ -67,6 +77,7 @@ BEGIN
     (p_account_id, 'WITHDRAWAL', p_amount, 'Money withdrawn');
 
     COMMIT;
+
 EXCEPTION
     WHEN OTHERS THEN
         ROLLBACK;
@@ -75,6 +86,7 @@ END;
 /
 
 -- 3. TRANSFER PROCEDURE
+
 CREATE OR REPLACE PROCEDURE TRANSFER_MONEY (
     p_from_account IN NUMBER,
     p_to_account IN NUMBER,
@@ -113,7 +125,8 @@ BEGIN
     IF v_from_currency = v_to_currency THEN
         v_received := p_amount;
     ELSE
-        SELECT rate INTO v_rate
+        SELECT rate
+        INTO v_rate
         FROM EXCHANGERATES
         WHERE from_currency = v_from_currency
         AND to_currency = v_to_currency;
@@ -121,9 +134,15 @@ BEGIN
         v_received := ROUND(p_amount * v_rate, 2);
     END IF;
 
+    -- Audit sender balance change
+    AUDIT_CONTEXT_PKG.set_change_type_proc('TRANSFER_OUT');
+
     UPDATE ACCOUNTS
     SET balance = balance - p_amount
     WHERE account_id = p_from_account;
+
+    -- Audit receiver balance change
+    AUDIT_CONTEXT_PKG.set_change_type_proc('TRANSFER_IN');
 
     UPDATE ACCOUNTS
     SET balance = balance + v_received
@@ -142,6 +161,7 @@ BEGIN
      'Transfer from account ' || p_from_account);
 
     COMMIT;
+
 EXCEPTION
     WHEN OTHERS THEN
         ROLLBACK;
@@ -150,6 +170,7 @@ END;
 /
 
 -- 4. TRANSACTION HISTORY VIEW
+
 CREATE OR REPLACE VIEW KT_TRANSACTION_HISTORY AS
 SELECT
     t.transaction_id,
