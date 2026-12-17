@@ -1,0 +1,81 @@
+
+# KTBank Research Log
+
+## Project Title
+KTBank – Database Management System
+
+## 1. Background of the Project
+
+KTBank is an Oracle Database-based banking management system designed to manage customer information, bank accounts, deposits, withdrawals, money transfers, currency information, and transaction records.
+
+The project uses Oracle SQL and PL/SQL to manage banking operations, enforce business rules, maintain data integrity, and record account changes for auditing.
+
+## 2. Research Sources and Their Relevance
+
+### Source 1: Research Paper – Database Normalization
+
+**Authors:** Köhler, H., and Link, S.  
+**Year:** 2018  
+**Title:** SQL Schema Design: Foundations, Normal Forms, and Normalization.
+
+**Main findings:** The paper discusses database schema design, functional dependencies, normal forms, and normalization. It explains how database design can reduce redundant information and improve the handling of data updates.
+
+**Relevance to KTBank:** This research supports the design of separate tables for users, accounts, currencies, exchange rates, and transactions.
+
+### Source 2: Research Paper – Database Redundancy
+
+**Authors:** Kolahi, S., and Libkin, L.  
+**Year:** 2010  
+**Title:** An Information-Theoretic Analysis of Worst-Case Redundancy in Database Design.
+
+**Main findings:** The paper examines redundancy in relational database design and discusses how Third Normal Form (3NF) balances redundancy reduction with the preservation of functional dependencies.
+
+**Relevance to KTBank:** It supports the project's use of normalization to organize banking information and reduce unnecessary duplication.
+
+### Source 3: Rwanda Financial Sector Report
+
+**Organization:** Access to Finance Rwanda and National Institute of Statistics of Rwanda.  
+**Year:** 2024  
+**Title:** Rwanda FinScope 2024 Report.
+
+**Main findings:** The report studies financial inclusion and access to financial products and services in Rwanda. It provides evidence about the use of formal financial services and digital financial services.
+
+**Relevance to KTBank:** This report provides local context for developing a banking management system that supports account management and financial transactions.
+
+### Source 4: Existing Banking System
+
+**Organization:** Bank of Kigali PLC.  
+**System:** Bank of Kigali Mobile Banking Application.
+
+**Main features reviewed:** The application provides account balance checking, payment scheduling, mini-statements, fund transfers, and account opening services.
+
+**Relevance to KTBank:** It provides an example of an existing banking system. KTBank focuses on implementing core banking operations and database management using Oracle SQL and PL/SQL.
+
+### Source 5: Financial Inclusion Dataset
+
+**Organization:** Access to Finance Rwanda.  
+**Year:** 2024  
+**Dataset:** Rwanda FinScope 2024 – Financial Inclusion in Rwanda.
+
+**Description:** The National Institute of Statistics of Rwanda's microdata catalogue provides information about the FinScope 2024 study, its documentation, questionnaire, and microdata access.
+
+**Relevance to KTBank:** The dataset can provide real survey evidence about financial inclusion in Rwanda. Its suitability for loading into KTBank's banking transaction tables must be assessed separately because it is survey data, not a bank transaction ledger.
+
+**Status:** Dataset access, permitted educational use, and suitability for the required database records must be confirmed before implementation.
+
+### Source 6: Oracle Technical Documentation
+
+**Organization:** Oracle Corporation.  
+**Title:** Oracle Database 21c PL/SQL Language Reference – PL/SQL Triggers.
+
+**Main findings:** Oracle explains that triggers execute automatically when specified database events occur. Triggers can be used to log events and enforce certain business rules.
+
+**Relevance to KTBank:** This documentation supports the implementation of the KTBank audit trigger, which records changes to account information.
+
+## 3. Research Conclusion
+
+The reviewed sources support the development of KTBank from database design, financial inclusion, existing banking services, and Oracle PL/SQL perspectives.
+
+The research also highlights the importance of reducing data redundancy, maintaining data integrity, supporting reliable transactions, and recording database changes.
+
+Further work is required to obtain and validate a suitable real dataset containing at least several hundred records for the project.
